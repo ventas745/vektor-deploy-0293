@@ -32,7 +32,8 @@ curl -fsSL -o /tmp/vk.zip "$ZIP_URL" || { echo "ERROR: no se pudo descargar el p
 echo "$ZIP_SHA  /tmp/vk.zip" | sha256sum -c || { echo "ERROR: sha256 no coincide. No se desplegó nada."; exit 5; }
 
 echo "== 4. Envío del paquete a la VM =="
-cat /tmp/vk.zip | gcloud compute ssh "$VM" --zone="$ZONE" --tunnel-through-iap --command="cat > /tmp/vk.zip" 2>&1 | grep -v -E 'WARNING|tunnel|NumPy|iap/docs|^$' || { echo "ERROR: falló el envío a la VM. No se desplegó nada."; exit 6; }
+cat /tmp/vk.zip | gcloud compute ssh "$VM" --zone="$ZONE" --tunnel-through-iap --command="cat > /tmp/vk.zip" 2>&1 | grep -v -E 'WARNING|tunnel|NumPy|iap/docs|^$'
+[ "${PIPESTATUS[1]}" = "0" ] || { echo "ERROR: falló el envío a la VM. No se desplegó nada."; exit 6; }
 rm -f /tmp/vk.zip
 
 echo "== 5. Instalación 0.29.3 en la VM =="
